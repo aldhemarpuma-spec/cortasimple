@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CortaSimple — Recorta video o saca el audio en segundos</title>
+
+  <!-- Fuente Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS vía CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Estilos mínimos para controles deslizantes limpios -->
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #0f172a;
+      color: #f8fafc;
+    }
+
+    /* Estilo moderno para los sliders de Inicio y Fin */
+    input[type='range'].studio-range {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type='range'].studio-range::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: #334155;
+    }
+    input[type='range'].studio-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      margin-top: -6px;
+      border: 2px solid #0f172a;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+      transition: transform 0.12s ease;
+    }
+    input[type='range'].studio-range::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+    input[type='range'].range-start::-webkit-slider-thumb {
+      background: #10b981;
+    }
+    input[type='range'].range-end::-webkit-slider-thumb {
+      background: #6366f1;
+    }
+
+    input[type='range'].studio-range::-moz-range-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: #334155;
+    }
+    input[type='range'].studio-range::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      border: 2px solid #0f172a;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+    }
+    input[type='range'].range-start::-moz-range-thumb {
+      background: #10b981;
+    }
+    input[type='range'].range-end::-moz-range-thumb {
+      background: #6366f1;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#0f172a] text-slate-100 antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
+
+  <!-- ==================== BARRA SUPERIOR ==================== -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-[#0f172a]/90 backdrop-blur-md">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Marca -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-emerald-500 flex items-center justify-center shadow-lg shadow-indigo-500/20 shrink-0">
+          <!-- Icono tijeras -->
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <circle cx="6" cy="6" r="3"></circle>
+            <circle cx="6" cy="18" r="3"></circle>
+            <line x1="20" y1="4" x2="8.12" y2="15.88"></line>
+            <line x1="14.47" y1="14.48" x2="20" y2="20"></line>
+            <line x1="8.12" y1="8.12" x2="12" y2="12"></line>
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <span class="text-lg font-extrabold tracking-tight text-white">CortaSimple</span>
+          <span class="hidden sm:inline-block ml-2 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">
+            Sin anuncios
+          </span>
+        </div>
+      </div>
+
+      <!-- Botón discreto de modelo Pro -->
+      <button id="btn-open-pro" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-indigo-200 bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-400/25 transition active:scale-[0.98]">
+        <span>✨ Ver modelo Pro</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== CONTENIDO PRINCIPAL ==================== -->
+  <main class="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6">
+
+    <!-- ==================== VISTA 1: SUBIR VIDEO ==================== -->
+    <section id="upload-view" class="space-y-6">
+      <div class="text-center max-w-2xl mx-auto space-y-2.5">
+        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
+          Recorta un video o saca su audio en segundos
+        </h1>
+        <p class="text-sm sm:text-base text-slate-400">
+          Todo ocurre dentro de tu propio dispositivo. Sin subir archivos pesados, sin esperas y sin publicidad molesta.
+        </p>
+      </div>
+
+      <!-- Tarjeta de carga -->
+      <div class="rounded-3xl bg-[#1e293b] border border-slate-700/70 p-6 sm:p-8 shadow-2xl shadow-black/30 space-y-6">
+        <!-- Zona Drag & Drop -->
+        <div id="drop-zone" class="relative rounded-2xl border-2 border-dashed border-slate-600 hover:border-indigo-400 bg-slate-900/50 hover:bg-indigo-500/5 p-8 sm:p-12 text-center transition cursor-pointer group">
+          <input id="file-input" type="file" accept="video/*" class="sr-only" />
+
+          <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-indigo-500/15 border border-indigo-400/25 text-indigo-400 flex items-center justify-center group-hover:scale-105 transition">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+            </svg>
+          </div>
+
+          <h2 class="text-lg sm:text-xl font-bold text-white mb-1">Sube tu video</h2>
+          <p class="text-sm text-slate-400 mb-5">Arrastra tu archivo aquí o haz clic para elegirlo desde tu equipo</p>
+
+          <span class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 group-hover:bg-indigo-500 text-white text-sm font-semibold shadow-lg shadow-indigo-600/25 transition">
+            Elegir video
+          </span>
+        </div>
+
+        <!-- Separador -->
+        <div class="flex items-center gap-3 text-xs font-medium text-slate-500">
+          <div class="h-px flex-1 bg-slate-700/80"></div>
+          <span>¿No tienes un video a la mano?</span>
+          <div class="h-px flex-1 bg-slate-700/80"></div>
+        </div>
+
+        <!-- Botón de video de ejemplo generado en vivo -->
+        <div class="flex flex-col items-center gap-3">
+          <button id="btn-demo-video" type="button" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-2xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-sm font-semibold transition active:scale-[0.98]">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span>Probar con video de ejemplo (3s)</span>
+          </button>
+
+          <!-- Barra de carga al generar el demo -->
+          <div id="demo-progress-wrap" class="hidden w-full max-w-md space-y-2 pt-1">
+            <div class="flex items-center justify-between text-xs font-medium text-emerald-300">
+              <span>Preparando video de ejemplo...</span>
+              <span id="demo-progress-pct" class="tabular-nums">0%</span>
+            </div>
+            <div class="h-2 w-full rounded-full bg-slate-800 overflow-hidden">
+              <div id="demo-progress-bar" class="h-full w-0 bg-gradient-to-r from-emerald-400 to-indigo-400 rounded-full transition-all duration-100"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VISTA 2: EDITOR Y EXPORTACIÓN ==================== -->
+    <section id="editor-view" class="hidden space-y-6">
+
+      <!-- Cabecera del archivo cargado -->
+      <div class="rounded-2xl bg-[#1e293b] border border-slate-700/70 px-4 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-indigo-500/15 text-indigo-400 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <p id="file-name-label" class="text-sm font-bold text-white truncate">video.mp4</p>
+            <p class="text-xs text-slate-400">Duración total: <span id="file-duration-label" class="font-semibold text-slate-200 tabular-nums">00:00.0</span></p>
+          </div>
+        </div>
+
+        <button id="btn-change-video" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-200 bg-slate-800 hover:bg-slate-700 border border-slate-600/80 transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          Cambiar video
+        </button>
+      </div>
+
+      <!-- Paso 1: Reproductor + Selector de tramo -->
+      <div class="rounded-3xl bg-[#1e293b] border border-slate-700/70 p-5 sm:p-6 shadow-xl shadow-black/25 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-300 text-xs font-extrabold flex items-center justify-center">1</span>
+            <h2 class="text-base sm:text-lg font-bold text-white">Elige el tramo</h2>
+          </div>
+          <span class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-800 text-emerald-300 border border-slate-700 tabular-nums">
+            Recorte: <span id="clip-length-label">00:00.0</span>
+          </span>
+        </div>
+
+        <!-- Reproductor responsive -->
+        <div class="rounded-2xl overflow-hidden bg-black/90 border border-slate-800 flex items-center justify-center">
+          <video id="video-player" controls playsinline class="w-full max-h-[360px] object-contain"></video>
+        </div>
+
+        <!-- Línea de tiempo visual + onda de audio opcional -->
+        <div class="space-y-4">
+          <div id="timeline-bar" class="relative h-14 rounded-2xl bg-slate-900/90 border border-slate-700/80 overflow-hidden select-none">
+            <!-- Onda de audio (se muestra automáticamente si el archivo tiene audio decodificable) -->
+            <canvas id="waveform-canvas" class="hidden absolute inset-0 w-full h-full opacity-55"></canvas>
+
+            <!-- Ventana seleccionada (Inicio -> Fin) -->
+            <div id="timeline-selection" class="absolute top-0 bottom-0 bg-gradient-to-r from-emerald-500/35 to-indigo-500/35 border-x-2 border-emerald-400"></div>
+
+            <!-- Indicador de posición actual (Playhead) -->
+            <div id="timeline-playhead" class="absolute top-0 bottom-0 w-0.5 bg-white shadow-[0_0_8px_rgba(255,255,255,0.9)] pointer-events-none" style="left: 0%;"></div>
+          </div>
+
+          <!-- Controles de Inicio y Fin -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- Control INICIO -->
+            <div class="rounded-2xl bg-slate-900/60 border border-slate-700/60 p-3.5 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <label for="range-start" class="text-xs font-bold uppercase tracking-wider text-emerald-400">Inicio</label>
+                <div class="flex items-center gap-1.5">
+                  <button id="btn-start-minus" type="button" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition" title="Restar 0.5 segundos">−.5</button>
+                  <span id="readout-start" class="min-w-[64px] text-center text-sm font-bold text-white tabular-nums">00:00.0</span>
+                  <button id="btn-start-plus" type="button" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition" title="Sumar 0.5 segundos">+.5</button>
+                </div>
+              </div>
+              <input id="range-start" type="range" min="0" max="10" step="0.1" value="0" class="studio-range range-start w-full" />
+            </div>
+
+            <!-- Control FIN -->
+            <div class="rounded-2xl bg-slate-900/60 border border-slate-700/60 p-3.5 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <label for="range-end" class="text-xs font-bold uppercase tracking-wider text-indigo-400">Fin</label>
+                <div class="flex items-center gap-1.5">
+                  <button id="btn-end-minus" type="button" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition" title="Restar 0.5 segundos">−.5</button>
+                  <span id="readout-end" class="min-w-[64px] text-center text-sm font-bold text-white tabular-nums">00:00.0</span>
+                  <button id="btn-end-plus" type="button" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition" title="Sumar 0.5 segundos">+.5</button>
+                </div>
+              </div>
+              <input id="range-end" type="range" min="0" max="10" step="0.1" value="10" class="studio-range range-end w-full" />
+            </div>
+          </div>
+
+          <!-- Botón reproducir solo el recorte -->
+          <div class="flex justify-center pt-1">
+            <button id="btn-play-clip" type="button" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold border border-slate-600/80 transition active:scale-[0.98]">
+              <svg class="w-4 h-4 text-emerald-400" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M8 5v14l11-7z" />
+              </svg>
+              <span>Reproducir solo mi recorte</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Paso 2: Selector 2 en 1 (Audio o Video) -->
+      <div class="rounded-3xl bg-[#1e293b] border border-slate-700/70 p-5 sm:p-6 shadow-xl shadow-black/25 space-y-5">
+        <div class="flex items-center gap-2.5">
+          <span class="w-6 h-6 rounded-lg bg-indigo-500/20 text-indigo-300 text-xs font-extrabold flex items-center justify-center">2</span>
+          <h2 class="text-base sm:text-lg font-bold text-white">¿Cómo lo quieres guardar?</h2>
+        </div>
+
+        <!-- Tarjetas de elección lado a lado -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- Opción A: Solo Audio -->
+          <button id="card-mode-audio" type="button" class="text-left rounded-2xl p-5 border-2 border-emerald-500 bg-emerald-500/10 transition flex items-start gap-4">
+            <div class="w-11 h-11 rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center shrink-0">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
+              </svg>
+            </div>
+            <div class="space-y-1">
+              <p class="text-base font-bold text-white">Solo Audio (.wav)</p>
+              <p class="text-xs text-slate-300 leading-relaxed">Instantáneo · Ideal para notas de voz, clases o música</p>
+            </div>
+          </button>
+
+          <!-- Opción B: Video Recortado -->
+          <button id="card-mode-video" type="button" class="text-left rounded-2xl p-5 border-2 border-slate-700 bg-slate-900/50 hover:border-slate-500 transition flex items-start gap-4">
+            <div class="w-11 h-11 rounded-xl bg-indigo-500/20 text-indigo-300 flex items-center justify-center shrink-0">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z" />
+              </svg>
+            </div>
+            <div class="space-y-1">
+              <p class="text-base font-bold text-white">Video recortado (.webm)</p>
+              <p class="text-xs text-slate-300 leading-relaxed">Conserva imagen y sonido · Listo para compartir</p>
+            </div>
+          </button>
+        </div>
+
+        <!-- Opción extra solo para modo Video -->
+        <div id="video-options-box" class="hidden rounded-2xl bg-slate-900/60 border border-slate-700/60 px-4 py-3">
+          <label for="check-mute-video" class="inline-flex items-center gap-3 cursor-pointer select-none">
+            <input id="check-mute-video" type="checkbox" class="w-4 h-4 rounded accent-indigo-500 cursor-pointer" />
+            <span class="text-sm font-medium text-slate-200">Quitar sonido (dejar mudo)</span>
+          </label>
+        </div>
+
+        <!-- Botón principal de exportación -->
+        <button id="btn-export" type="button" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-extrabold text-base shadow-xl shadow-emerald-500/20 transition active:scale-[0.99] flex items-center justify-center gap-2.5 disabled:opacity-50 disabled:cursor-not-allowed">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span id="btn-export-text">Crear y descargar Audio</span>
+        </button>
+
+        <!-- Barra de progreso durante el procesamiento -->
+        <div id="export-progress-wrap" class="hidden space-y-2 pt-1">
+          <div class="flex items-center justify-between text-xs font-semibold text-indigo-300">
+            <span id="export-progress-label">Procesando...</span>
+            <span id="export-progress-pct" class="tabular-nums">0%</span>
+          </div>
+          <div class="h-2.5 w-full rounded-full bg-slate-900 overflow-hidden border border-slate-700">
+            <div id="export-progress-bar" class="h-full w-0 bg-gradient-to-r from-indigo-500 to-emerald-400 rounded-full transition-all duration-100"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tarjeta de Resultado Listo -->
+      <div id="result-card" class="hidden rounded-3xl bg-emerald-500/10 border border-emerald-500/35 p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+            </div>
+            <div>
+              <h3 class="text-base font-bold text-white">¡Listo! Tu archivo ya se creó</h3>
+              <p id="result-meta" class="text-xs text-emerald-200/80"></p>
+            </div>
+          </div>
+
+          <a id="btn-download-result" href="#" download class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-bold transition shadow-lg shadow-emerald-500/20">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            Descargar archivo
+          </a>
+        </div>
+
+        <!-- Vista previa inline del resultado -->
+        <div id="result-preview-container" class="rounded-2xl overflow-hidden bg-slate-950/70 border border-slate-800 p-3"></div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- ==================== PIE DE PÁGINA DE CONFIANZA ==================== -->
+  <footer class="border-t border-slate-800/80 py-5 px-4 text-center">
+    <p class="text-xs sm:text-sm text-slate-400">
+      🔒 Tus videos nunca salen de tu dispositivo · Sin anuncios · Sin registros
+    </p>
+  </footer>
+
+  <!-- ==================== MODAL: MODELO PRO SIN ANUNCIOS ==================== -->
+  <div id="pro-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-3xl bg-[#1e293b] border border-slate-700 p-6 sm:p-7 shadow-2xl space-y-5 relative">
+      <button id="btn-close-pro" type="button" aria-label="Cerrar" class="absolute top-4 right-4 w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition">
+        ✕
+      </button>
+
+      <div class="space-y-2">
+        <span class="inline-block text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/25">
+          Ejemplo de monetización limpia
+        </span>
+        <h3 class="text-2xl font-extrabold text-white">CortaSimple Pro</h3>
+        <p class="text-sm text-slate-300">
+          En lugar de llenar la pantalla de anuncios molestos, cobras un pago único accesible a quienes ahorran tiempo todos los días.
+        </p>
+      </div>
+
+      <div class="rounded-2xl bg-slate-900/70 border border-slate-700/80 p-4 flex items-baseline justify-between">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Pago único de por vida</p>
+          <p class="text-3xl font-extrabold text-white mt-0.5">$9 <span class="text-sm font-medium text-slate-400">USD</span></p>
+        </div>
+        <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">
+          Sin suscripción
+        </span>
+      </div>
+
+      <ul class="space-y-2.5 text-sm text-slate-200">
+        <li class="flex items-start gap-2.5">
+          <span class="text-emerald-400 font-bold">✓</span>
+          <span>Procesar varios videos a la vez en lote</span>
+        </li>
+        <li class="flex items-start gap-2.5">
+          <span class="text-emerald-400 font-bold">✓</span>
+          <span>Exportar en MP4 y MP3 en alta definición</span>
+        </li>
+        <li class="flex items-start gap-2.5">
+          <span class="text-emerald-400 font-bold">✓</span>
+          <span>Eliminar silencios largos automáticamente</span>
+        </li>
+      </ul>
+
+      <button id="btn-pro-ok" type="button" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold transition">
+        Entendido, seguir probando gratis
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== NOTIFICACIÓN TOAST ==================== -->
+  <div id="toast-box" class="fixed bottom-5 right-5 z-50 pointer-events-none flex flex-col gap-2 max-w-sm"></div>
+
+  <!-- ==================== LÓGICA 100% EN EL NAVEGADOR ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ------------------------------------------------------------------
+       * 1. ESTADO DE LA APLICACIÓN
+       * ------------------------------------------------------------------ */
+      const state = {
+        file: null,
+        fileUrl: '',
+        duration: 0,
+        startTime: 0,
+        endTime: 0,
+        mode: 'audio', // 'audio' | 'video'
+        muteVideo: false,
+        isProcessing: false,
+        playingClipOnly: false,
+        resultUrl: '',
+        mediaElementSource: null,
+        sharedAudioCtx: null,
+      };
+
+      const MIN_CLIP_GAP = 0.5;
+
+      /* ------------------------------------------------------------------
+       * 2. REFERENCIAS AL DOM
+       * ------------------------------------------------------------------ */
+      const els = {
+        uploadView: document.getElementById('upload-view'),
+        editorView: document.getElementById('editor-view'),
+        dropZone: document.getElementById('drop-zone'),
+        fileInput: document.getElementById('file-input'),
+        btnDemoVideo: document.getElementById('btn-demo-video'),
+        demoProgressWrap: document.getElementById('demo-progress-wrap'),
+        demoProgressBar: document.getElementById('demo-progress-bar'),
+        demoProgressPct: document.getElementById('demo-progress-pct'),
+
+        fileNameLabel: document.getElementById('file-name-label'),
+        fileDurationLabel: document.getElementById('file-duration-label'),
+        btnChangeVideo: document.getElementById('btn-change-video'),
+        clipLengthLabel: document.getElementById('clip-length-label'),
+        videoPlayer: document.getElementById('video-player'),
+        waveformCanvas: document.getElementById('waveform-canvas'),
+        timelineSelection: document.getElementById('timeline-selection'),
+        timelinePlayhead: document.getElementById('timeline-playhead'),
+
+        rangeStart: document.getElementById('range-start'),
+        rangeEnd: document.getElementById('range-end'),
+        readoutStart: document.getElementById('readout-start'),
+        readoutEnd: document.getElementById('readout-end'),
+        btnStartMinus: document.getElementById('btn-start-minus'),
+        btnStartPlus: document.getElementById('btn-start-plus'),
+        btnEndMinus: document.getElementById('btn-end-minus'),
+        btnEndPlus: document.getElementById('btn-end-plus'),
+        btnPlayClip: document.getElementById('btn-play-clip'),
+
+        cardModeAudio: document.getElementById('card-mode-audio'),
+        cardModeVideo: document.getElementById('card-mode-video'),
+        videoOptionsBox: document.getElementById('video-options-box'),
+        checkMuteVideo: document.getElementById('check-mute-video'),
+        btnExport: document.getElementById('btn-export'),
+        btnExportText: document.getElementById('btn-export-text'),
+        exportProgressWrap: document.getElementById('export-progress-wrap'),
+        exportProgressLabel: document.getElementById('export-progress-label'),
+        exportProgressPct: document.getElementById('export-progress-pct'),
+        exportProgressBar: document.getElementById('export-progress-bar'),
+
+        resultCard: document.getElementById('result-card'),
+        resultMeta: document.getElementById('result-meta'),
+        btnDownloadResult: document.getElementById('btn-download-result'),
+        resultPreviewContainer: document.getElementById('result-preview-container'),
+
+        btnOpenPro: document.getElementById('btn-open-pro'),
+        proModal: document.getElementById('pro-modal'),
+        btnClosePro: document.getElementById('btn-close-pro'),
+        btnProOk: document.getElementById('btn-pro-ok'),
+        toastBox: document.getElementById('toast-box'),
+      };
+
+      /* ------------------------------------------------------------------
+       * 3. UTILIDADES
+       * ------------------------------------------------------------------ */
+      function formatTime(sec) {
+        const safe = Math.max(0, Number.isFinite(sec) ? sec : 0);
+        const mins = Math.floor(safe / 60);
+        const rem = safe - mins * 60;
+        const wholeSec = Math.floor(rem);
+        const tenths = Math.floor((rem - wholeSec) * 10);
+        return `${String(mins).padStart(2, '0')}:${String(wholeSec).padStart(2, '0')}.${tenths}`;
+      }
+
+      function formatSize(bytes) {
+        if (!bytes) return '0 KB';
+        if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+        return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+      }
+
+      function showToast(message, type = 'info') {
+        const colors = {
+          info: 'bg-slate-800 border-slate-600 text-white',
+          success: 'bg-emerald-600 border-emerald-400 text-white',
+          error: 'bg-rose-600 border-rose-400 text-white',
+        };
+        const el = document.createElement('div');
+        el.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-xs sm:text-sm font-medium transition-all duration-300 translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+        el.textContent = message;
+        els.toastBox.appendChild(el);
+        requestAnimationFrame(() => el.classList.remove('translate-y-2', 'opacity-0'));
+        setTimeout(() => {
+          el.classList.add('translate-y-2', 'opacity-0');
+          setTimeout(() => el.remove(), 300);
+        }, 3400);
+      }
+
+      function getBestVideoMimeType() {
+        const candidates = [
+          'video/webm;codecs=vp9,opus',
+          'video/webm;codecs=vp8,opus',
+          'video/webm;codecs=vp8',
+          'video/webm',
+        ];
+        for (const mime of candidates) {
+          if (window.MediaRecorder && MediaRecorder.isTypeSupported(mime)) {
+            return mime;
+          }
+        }
+        return '';
+      }
+
+      function getBestAudioMimeType() {
+        const candidates = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus'];
+        for (const mime of candidates) {
+          if (window.MediaRecorder && MediaRecorder.isTypeSupported(mime)) {
+            return mime;
+          }
+        }
+        return '';
+      }
+
+      function revokeResultUrl() {
+        if (state.resultUrl) {
+          URL.revokeObjectURL(state.resultUrl);
+          state.resultUrl = '';
+        }
+      }
+
+      /* ------------------------------------------------------------------
+       * 4. GENERADOR DE VIDEO DE EJEMPLO (3 SEGUNDOS CON AUDIO)
+       * ------------------------------------------------------------------ */
+      async function generateDemoVideo() {
+        if (state.isProcessing) return;
+        if (!window.MediaRecorder) {
+          showToast('Tu navegador no soporta grabación local. Prueba subiendo un video propio.', 'error');
+          return;
+        }
+
+        state.isProcessing = true;
+        els.btnDemoVideo.disabled = true;
+        els.demoProgressWrap.classList.remove('hidden');
+        els.demoProgressBar.style.width = '0%';
+        els.demoProgressPct.textContent = '0%';
+
+        let audioCtx = null;
+        let rafId = null;
+
+        try {
+          const width = 640;
+          const height = 360;
+          const durationMs = 3000;
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+
+          // Audio sintético agradable (arpegio musical en Do mayor)
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioContextClass();
+          if (audioCtx.state === 'suspended') await audioCtx.resume();
+          const dest = audioCtx.createMediaStreamDestination();
+
+          const notes = [261.63, 329.63, 392.0, 523.25, 392.0, 329.63]; // C4 E4 G4 C5 G4 E4
+          const now = audioCtx.currentTime;
+          notes.forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.48);
+
+            gain.gain.setValueAtTime(0.001, now + idx * 0.48);
+            gain.gain.exponentialRampToValueAtTime(0.22, now + idx * 0.48 + 0.05);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.48 + 0.45);
+
+            osc.connect(gain);
+            gain.connect(dest);
+            osc.start(now + idx * 0.48);
+            osc.stop(now + idx * 0.48 + 0.46);
+          });
+
+          const canvasStream = canvas.captureStream(30);
+          const combinedStream = new MediaStream([
+            ...canvasStream.getVideoTracks(),
+            ...dest.stream.getAudioTracks(),
+          ]);
+
+          const mimeType = getBestVideoMimeType();
+          const recorder = new MediaRecorder(combinedStream, mimeType ? { mimeType } : undefined);
+          const chunks = [];
+          recorder.ondataavailable = (e) => {
+            if (e.data && e.data.size > 0) chunks.push(e.data);
+          };
+
+          const recordingDone = new Promise((resolve) => {
+            recorder.onstop = () => resolve(new Blob(chunks, { type: mimeType || 'video/webm' }));
+          });
+
+          recorder.start(100);
+          const startTs = performance.now();
+
+          function drawFrame(ts) {
+            const elapsed = Math.min(durationMs, ts - startTs);
+            const progress = elapsed / durationMs;
+
+            // Fondo degradado animado
+            const grad = ctx.createLinearGradient(0, 0, width, height);
+            grad.addColorStop(0, '#0f172a');
+            grad.addColorStop(0.5, '#312e81');
+            grad.addColorStop(1, '#065f46');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, width, height);
+
+            // Barras musicales animadas
+            const barCount = 12;
+            const barW = 24;
+            const gap = 14;
+            const totalW = barCount * (barW + gap) - gap;
+            const startX = (width - totalW) / 2;
+            for (let i = 0; i < barCount; i++) {
+              const wave = Math.abs(Math.sin(progress * Math.PI * 4 + i * 0.55));
+              const h = 30 + wave * 120;
+              ctx.fillStyle = i % 2 === 0 ? '#34d399' : '#818cf8';
+              ctx.beginPath();
+              ctx.roundRect(startX + i * (barW + gap), height - 95 - h, barW, h, 8);
+              ctx.fill();
+            }
+
+            // Texto y cronómetro en vivo
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 28px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('Video de ejemplo · CortaSimple', width / 2, 68);
+
+            ctx.fillStyle = '#a7f3d0';
+            ctx.font = 'bold 42px Inter, monospace';
+            ctx.fillText(formatTime(elapsed / 1000), width / 2, 126);
+
+            // Actualizar barra de carga
+            const pct = Math.round(progress * 100);
+            els.demoProgressBar.style.width = `${pct}%`;
+            els.demoProgressPct.textContent = `${pct}%`;
+
+            if (elapsed < durationMs) {
+              rafId = requestAnimationFrame(drawFrame);
+            } else {
+              recorder.stop();
+            }
+          }
+
+          rafId = requestAnimationFrame(drawFrame);
+          const blob = await recordingDone;
+          const demoFile = new File([blob], 'video-ejemplo-cortasimple.webm', { type: blob.type || 'video/webm' });
+
+          loadVideoFile(demoFile);
+          showToast('¡Video de ejemplo listo! Ya puedes recortarlo o sacar su audio.', 'success');
+        } catch (err) {
+          console.error('Error generando video demo:', err);
+          showToast('No se pudo crear el video de ejemplo en este navegador.', 'error');
+        } finally {
+          if (rafId) cancelAnimationFrame(rafId);
+          if (audioCtx) audioCtx.close().catch(() => {});
+          state.isProcessing = false;
+          els.btnDemoVideo.disabled = false;
+          els.demoProgressWrap.classList.add('hidden');
+        }
+      }
+
+      /* ------------------------------------------------------------------
+       * 5. CARGA DE ARCHIVO Y ONDA DE AUDIO
+       * ------------------------------------------------------------------ */
+      function loadVideoFile(file) {
+        if (!file || !file.type.startsWith('video/')) {
+          showToast('Por favor elige un archivo de video válido.', 'error');
+          return;
+        }
+
+        // Limpiar URLs anteriores
+        if (state.fileUrl) URL.revokeObjectURL(state.fileUrl);
+        revokeResultUrl();
+        els.resultCard.classList.add('hidden');
+        els.waveformCanvas.classList.add('hidden');
+
+        state.file = file;
+        state.fileUrl = URL.createObjectURL(file);
+        els.videoPlayer.src = state.fileUrl;
+        els.videoPlayer.load();
+
+        els.fileNameLabel.textContent = file.name;
+        els.uploadView.classList.add('hidden');
+        els.editorView.classList.remove('hidden');
+
+        // Intentar dibujar la onda de audio en segundo plano
+        drawWaveformIfPossible(file);
+      }
+
+      async function drawWaveformIfPossible(file) {
+        let ctxAudio = null;
+        try {
+          const arrayBuffer = await file.arrayBuffer();
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          ctxAudio = new AudioContextClass();
+          const audioBuffer = await ctxAudio.decodeAudioData(arrayBuffer.slice(0));
+
+          const canvas = els.waveformCanvas;
+          const parent = canvas.parentElement;
+          const width = parent.clientWidth || 600;
+          const height = parent.clientHeight || 56;
+          canvas.width = width * (window.devicePixelRatio || 1);
+          canvas.height = height * (window.devicePixelRatio || 1);
+
+          const ctx = canvas.getContext('2d');
+          ctx.scale(window.devicePixelRatio || 1, window.devicePixelRatio || 1);
+          ctx.clearRect(0, 0, width, height);
+
+          const channelData = audioBuffer.getChannelData(0);
+          const samples = 110;
+          const blockSize = Math.floor(channelData.length / samples);
+          const barWidth = width / samples;
+
+          ctx.fillStyle = '#94a3b8';
+          for (let i = 0; i < samples; i++) {
+            let peak = 0;
+            const start = i * blockSize;
+            for (let j = 0; j < blockSize; j++) {
+              const v = Math.abs(channelData[start + j] || 0);
+              if (v > peak) peak = v;
+            }
+            const barH = Math.max(4, peak * (height - 10));
+            ctx.fillRect(i * barWidth + 1, (height - barH) / 2, Math.max(1.5, barWidth - 2), barH);
+          }
+
+          canvas.classList.remove('hidden');
+        } catch (err) {
+          // Si el códec no es decodificable para la onda, simplemente la ocultamos sin error
+          els.waveformCanvas.classList.add('hidden');
+        } finally {
+          if (ctxAudio) ctxAudio.close().catch(() => {});
+        }
+      }
+
+      /* ------------------------------------------------------------------
+       * 6. CONTROL DEL RECORTADOR (TIMELINE)
+       * ------------------------------------------------------------------ */
+      function syncTimelineUI() {
+        const dur = state.duration || 1;
+        els.rangeStart.value = state.startTime.toFixed(1);
+        els.rangeEnd.value = state.endTime.toFixed(1);
+        els.readoutStart.textContent = formatTime(state.startTime);
+        els.readoutEnd.textContent = formatTime(state.endTime);
+        els.clipLengthLabel.textContent = formatTime(Math.max(0, state.endTime - state.startTime));
+
+        const leftPct = (state.startTime / dur) * 100;
+        const widthPct = ((state.endTime - state.startTime) / dur) * 100;
+        els.timelineSelection.style.left = `${leftPct}%`;
+        els.timelineSelection.style.width = `${Math.max(0.5, widthPct)}%`;
+      }
+
+      function updateStart(val) {
+        const gap = Math.min(MIN_CLIP_GAP, state.duration);
+        const clamped = Math.max(0, Math.min(val, state.endTime - gap));
+        state.startTime = Number(clamped.toFixed(1));
+        syncTimelineUI();
+        els.videoPlayer.currentTime = state.startTime;
+      }
+
+      function updateEnd(val) {
+        const gap = Math.min(MIN_CLIP_GAP, state.duration);
+        const clamped = Math.min(state.duration, Math.max(val, state.startTime + gap));
+        state.endTime = Number(clamped.toFixed(1));
+        syncTimelineUI();
+      }
+
+      /* ------------------------------------------------------------------
+       * 7. SELECTOR 2 EN 1 (AUDIO / VIDEO)
+       * ------------------------------------------------------------------ */
+      function setOutputMode(mode) {
+        state.mode = mode;
+        if (mode === 'audio') {
+          els.cardModeAudio.className = 'text-left rounded-2xl p-5 border-2 border-emerald-500 bg-emerald-500/10 transition flex items-start gap-4';
+          els.cardModeVideo.className = 'text-left rounded-2xl p-5 border-2 border-slate-700 bg-slate-900/50 hover:border-slate-500 transition flex items-start gap-4';
+          els.videoOptionsBox.classList.add('hidden');
+          els.btnExport.className = 'w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-extrabold text-base shadow-xl shadow-emerald-500/20 transition active:scale-[0.99] flex items-center justify-center gap-2.5 disabled:opacity-50 disabled:cursor-not-allowed';
+          els.btnExportText.textContent = 'Crear y descargar Audio';
+        } else {
+          els.cardModeVideo.className = 'text-left rounded-2xl p-5 border-2 border-indigo-500 bg-indigo-500/15 transition flex items-start gap-4';
+          els.cardModeAudio.className = 'text-left rounded-2xl p-5 border-2 border-slate-700 bg-slate-900/50 hover:border-slate-500 transition flex items-start gap-4';
+          els.videoOptionsBox.classList.remove('hidden');
+          els.btnExport.className = 'w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-indigo-500 to-violet-500 hover:from-indigo-400 hover:to-violet-400 text-white font-extrabold text-base shadow-xl shadow-indigo-500/25 transition active:scale-[0.99] flex items-center justify-center gap-2.5 disabled:opacity-50 disabled:cursor-not-allowed';
+          els.btnExportText.textContent = 'Crear y descargar Video';
+        }
+      }
+
+      /* ------------------------------------------------------------------
+       * 8. MOTOR DE PROCESAMIENTO EN EL NAVEGADOR (AUDIO WAV Y VIDEO WEBM)
+       * ------------------------------------------------------------------ */
+
+      /**
+       * Codifica un segmento de AudioBuffer a formato WAV PCM de 16 bits
+       */
+      function encodeWavFromBuffer(audioBuffer, startSec, endSec) {
+        const sampleRate = audioBuffer.sampleRate;
+        const numChannels = audioBuffer.numberOfChannels;
+        const startFrame = Math.max(0, Math.floor(startSec * sampleRate));
+        const endFrame = Math.min(audioBuffer.length, Math.floor(endSec * sampleRate));
+        const frameCount = Math.max(1, endFrame - startFrame);
+
+        const bytesPerSample = 2;
+        const blockAlign = numChannels * bytesPerSample;
+        const dataSize = frameCount * blockAlign;
+        const buffer = new ArrayBuffer(44 + dataSize);
+        const view = new DataView(buffer);
+
+        function writeStr(offset, str) {
+          for (let i = 0; i < str.length; i++) {
+            view.setUint8(offset + i, str.charCodeAt(i));
+          }
+        }
+
+        writeStr(0, 'RIFF');
+        view.setUint32(4, 36 + dataSize, true);
+        writeStr(8, 'WAVE');
+        writeStr(12, 'fmt ');
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true); // PCM
+        view.setUint16(22, numChannels, true);
+        view.setUint32(24, sampleRate, true);
+        view.setUint32(28, sampleRate * blockAlign, true);
+        view.setUint16(32, blockAlign, true);
+        view.setUint16(34, 16, true);
+        writeStr(36, 'data');
+        view.setUint32(40, dataSize, true);
+
+        const channels = [];
+        for (let c = 0; c < numChannels; c++) {
+          channels.push(audioBuffer.getChannelData(c));
+        }
+
+        let offset = 44;
+        for (let i = 0; i < frameCount; i++) {
+          for (let c = 0; c < numChannels; c++) {
+            let sample = channels[c][startFrame + i] || 0;
+            sample = Math.max(-1, Math.min(1, sample));
+            view.setInt16(offset, sample < 0 ? sample * 0x8000 : sample * 0x7fff, true);
+            offset += 2;
+          }
+        }
+
+        return new Blob([buffer], { type: 'audio/wav' });
+      }
+
+      /**
+       * Extrae solo el audio del tramo seleccionado (.wav instantáneo con fallback)
+       */
+      async function exportAudio() {
+        let audioCtx = null;
+        try {
+          setProgress('Extrayendo audio...', 30);
+          const arrayBuffer = await state.file.arrayBuffer();
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioContextClass();
+          const decoded = await audioCtx.decodeAudioData(arrayBuffer.slice(0));
+
+          setProgress('Generando archivo de audio...', 80);
+          const wavBlob = encodeWavFromBuffer(decoded, state.startTime, state.endTime);
+          setProgress('¡Completado!', 100);
+
+          const baseName = (state.file.name || 'audio').replace(/\.[^.]+$/, '');
+          showResult(wavBlob, `${baseName}_recorte.wav`, 'audio');
+        } catch (decodeErr) {
+          // Fallback en tiempo real si el contenedor no es soportado por decodeAudioData
+          console.warn('decodeAudioData no soportado, usando captura en tiempo real:', decodeErr);
+          await exportAudioFallback();
+        } finally {
+          if (audioCtx) audioCtx.close().catch(() => {});
+        }
+      }
+
+      /**
+       * Fallback: captura el audio del reproductor en tiempo real con MediaRecorder
+       */
+      async function exportAudioFallback() {
+        const video = els.videoPlayer;
+        const audioStream = getVideoAudioStream(video);
+        if (!audioStream || audioStream.getAudioTracks().length === 0) {
+          throw new Error('Este video no parece tener pista de audio o el navegador bloqueó su captura.');
+        }
+
+        const mime = getBestAudioMimeType();
+        const recorder = new MediaRecorder(audioStream, mime ? { mimeType: mime } : undefined);
+        const chunks = [];
+        recorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) chunks.push(e.data);
+        };
+
+        const done = new Promise((resolve) => {
+          recorder.onstop = () => resolve(new Blob(chunks, { type: mime || 'audio/webm' }));
+        });
+
+        video.pause();
+        video.muted = false;
+        video.currentTime = state.startTime;
+        await waitForSeek(video);
+
+        recorder.start(100);
+        await video.play();
+
+        await monitorPlaybackProgress(video, 'Extrayendo audio...');
+        video.pause();
+        recorder.stop();
+
+        const blob = await done;
+        const baseName = (state.file.name || 'audio').replace(/\.[^.]+$/, '');
+        showResult(blob, `${baseName}_recorte.webm`, 'audio');
+      }
+
+      /**
+       * Recorta el video en el navegador dibujando en canvas + pista de audio
+       */
+      async function exportVideo() {
+        if (!window.MediaRecorder) {
+          throw new Error('Tu navegador no soporta la creación local de video.');
+        }
+
+        const video = els.videoPlayer;
+        const srcW = video.videoWidth || 640;
+        const srcH = video.videoHeight || 360;
+        const scale = srcW > 1280 ? 1280 / srcW : 1;
+
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(srcW * scale);
+        canvas.height = Math.round(srcH * scale);
+        const ctx = canvas.getContext('2d');
+
+        const tracks = [...canvas.captureStream(30).getVideoTracks()];
+
+        if (!state.muteVideo) {
+          const audioStream = getVideoAudioStream(video);
+          if (audioStream) {
+            audioStream.getAudioTracks().forEach((t) => tracks.push(t));
+          }
+        }
+
+        const combined = new MediaStream(tracks);
+        const mimeType = getBestVideoMimeType();
+        const recorder = new MediaRecorder(combined, mimeType ? { mimeType } : undefined);
+        const chunks = [];
+        recorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) chunks.push(e.data);
+        };
+
+        const done = new Promise((resolve) => {
+          recorder.onstop = () => resolve(new Blob(chunks, { type: mimeType || 'video/webm' }));
+        });
+
+        video.pause();
+        const prevMuted = video.muted;
+        video.muted = state.muteVideo;
+        video.currentTime = state.startTime;
+        await waitForSeek(video);
+
+        let recording = true;
+        function renderLoop() {
+          if (!recording) return;
+          ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+          requestAnimationFrame(renderLoop);
+        }
+
+        recorder.start(100);
+        await video.play();
+        renderLoop();
+
+        await monitorPlaybackProgress(video, 'Recortando video...');
+
+        recording = false;
+        video.pause();
+        video.muted = prevMuted;
+        recorder.stop();
+
+        const blob = await done;
+        const baseName = (state.file.name || 'video').replace(/\.[^.]+$/, '');
+        showResult(blob, `${baseName}_recorte.webm`, 'video');
+      }
+
+      /**
+       * Obtiene de forma segura la pista de audio del elemento <video>
+       */
+      function getVideoAudioStream(video) {
+        try {
+          if (typeof video.captureStream === 'function') {
+            const s = video.captureStream();
+            if (s && s.getAudioTracks().length > 0) return s;
+          }
+          if (typeof video.mozCaptureStream === 'function') {
+            const s = video.mozCaptureStream();
+            if (s && s.getAudioTracks().length > 0) return s;
+          }
+        } catch (_) {}
+
+        try {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!state.sharedAudioCtx) {
+            state.sharedAudioCtx = new AudioContextClass();
+          }
+          if (state.sharedAudioCtx.state === 'suspended') {
+            state.sharedAudioCtx.resume();
+          }
+          if (!state.mediaElementSource) {
+            state.mediaElementSource = state.sharedAudioCtx.createMediaElementSource(video);
+          }
+          const dest = state.sharedAudioCtx.createMediaStreamDestination();
+          state.mediaElementSource.connect(dest);
+          state.mediaElementSource.connect(state.sharedAudioCtx.destination);
+          return dest.stream;
+        } catch (err) {
+          console.warn('No se pudo enlazar audio vía AudioContext:', err);
+          return null;
+        }
+      }
+
+      function waitForSeek(video) {
+        return new Promise((resolve) => {
+          const onSeeked = () => {
+            video.removeEventListener('seeked', onSeeked);
+            resolve();
+          };
+          video.addEventListener('seeked', onSeeked);
+          setTimeout(resolve, 300);
+        });
+      }
+
+      function monitorPlaybackProgress(video, label) {
+        return new Promise((resolve) => {
+          const clipDur = Math.max(0.1, state.endTime - state.startTime);
+          function tick() {
+            const elapsed = Math.max(0, video.currentTime - state.startTime);
+            const pct = Math.min(100, Math.round((elapsed / clipDur) * 100));
+            setProgress(`${label} ${pct}%`, pct);
+
+            if (video.currentTime >= state.endTime || video.ended) {
+              resolve();
+            } else {
+              requestAnimationFrame(tick);
+            }
+          }
+          requestAnimationFrame(tick);
+        });
+      }
+
+      function setProgress(label, pct) {
+        els.exportProgressLabel.textContent = label;
+        els.exportProgressPct.textContent = `${pct}%`;
+        els.exportProgressBar.style.width = `${pct}%`;
+      }
+
+      function showResult(blob, filename, kind) {
+        revokeResultUrl();
+        state.resultUrl = URL.createObjectURL(blob);
+
+        els.btnDownloadResult.href = state.resultUrl;
+        els.btnDownloadResult.download = filename;
+        els.resultMeta.textContent = `${filename} · ${formatSize(blob.size)}`;
+
+        els.resultPreviewContainer.innerHTML = '';
+        if (kind === 'audio') {
+          const audio = document.createElement('audio');
+          audio.controls = true;
+          audio.src = state.resultUrl;
+          audio.className = 'w-full';
+          els.resultPreviewContainer.appendChild(audio);
+        } else {
+          const vid = document.createElement('video');
+          vid.controls = true;
+          vid.playsInline = true;
+          vid.src = state.resultUrl;
+          vid.className = 'w-full max-h-[300px] rounded-xl';
+          els.resultPreviewContainer.appendChild(vid);
+        }
+
+        els.resultCard.classList.remove('hidden');
+        els.resultCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+        // Descarga automática conveniente
+        els.btnDownloadResult.click();
+        showToast('¡Archivo creado y descargado!', 'success');
+      }
+
+      /* ------------------------------------------------------------------
+       * 9. EVENT LISTENERS
+       * ------------------------------------------------------------------ */
+
+      // Zona de carga (clic y drag & drop)
+      els.dropZone.addEventListener('click', () => els.fileInput.click());
+      els.fileInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) loadVideoFile(e.target.files[0]);
+      });
+
+      ['dragenter', 'dragover'].forEach((evt) => {
+        els.dropZone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          els.dropZone.classList.add('border-indigo-400', 'bg-indigo-500/10');
+        });
+      });
+      ['dragleave', 'drop'].forEach((evt) => {
+        els.dropZone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          els.dropZone.classList.remove('border-indigo-400', 'bg-indigo-500/10');
+        });
+      });
+      els.dropZone.addEventListener('drop', (e) => {
+        const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (file) loadVideoFile(file);
+      });
+
+      // Botón video de ejemplo
+      els.btnDemoVideo.addEventListener('click', generateDemoVideo);
+
+      // Cambiar video
+      els.btnChangeVideo.addEventListener('click', () => {
+        if (state.isProcessing) return;
+        els.videoPlayer.pause();
+        els.fileInput.value = '';
+        els.editorView.classList.add('hidden');
+        els.uploadView.classList.remove('hidden');
+      });
+
+      // Metadatos del video cargados
+      els.videoPlayer.addEventListener('loadedmetadata', () => {
+        const dur = Number.isFinite(els.videoPlayer.duration) && els.videoPlayer.duration > 0
+          ? els.videoPlayer.duration
+          : 3;
+        state.duration = dur;
+        state.startTime = 0;
+        state.endTime = Number(dur.toFixed(1));
+
+        els.fileDurationLabel.textContent = formatTime(dur);
+        els.rangeStart.max = dur.toFixed(1);
+        els.rangeEnd.max = dur.toFixed(1);
+        syncTimelineUI();
+      });
+
+      // Actualizar playhead y pausar al llegar a Fin si estamos previsualizando el recorte
+      els.videoPlayer.addEventListener('timeupdate', () => {
+        const dur = state.duration || 1;
+        const pct = Math.min(100, (els.videoPlayer.currentTime / dur) * 100);
+        els.timelinePlayhead.style.left = `${pct}%`;
+
+        if (state.playingClipOnly && els.videoPlayer.currentTime >= state.endTime) {
+          els.videoPlayer.pause();
+          state.playingClipOnly = false;
+        }
+      });
+
+      // Controles de Inicio y Fin
+      els.rangeStart.addEventListener('input', (e) => updateStart(parseFloat(e.target.value)));
+      els.rangeEnd.addEventListener('input', (e) => updateEnd(parseFloat(e.target.value)));
+      els.btnStartMinus.addEventListener('click', () => updateStart(state.startTime - 0.5));
+      els.btnStartPlus.addEventListener('click', () => updateStart(state.startTime + 0.5));
+      els.btnEndMinus.addEventListener('click', () => updateEnd(state.endTime - 0.5));
+      els.btnEndPlus.addEventListener('click', () => updateEnd(state.endTime + 0.5));
+
+      // Reproducir solo el recorte
+      els.btnPlayClip.addEventListener('click', () => {
+        state.playingClipOnly = true;
+        els.videoPlayer.currentTime = state.startTime;
+        els.videoPlayer.play().catch(() => {});
+      });
+
+      // Selector de modo Audio / Video
+      els.cardModeAudio.addEventListener('click', () => setOutputMode('audio'));
+      els.cardModeVideo.addEventListener('click', () => setOutputMode('video'));
+      els.checkMuteVideo.addEventListener('change', (e) => {
+        state.muteVideo = e.target.checked;
+      });
+
+      // Exportar
+      els.btnExport.addEventListener('click', async () => {
+        if (state.isProcessing || !state.file) return;
+        state.isProcessing = true;
+        state.playingClipOnly = false;
+        els.btnExport.disabled = true;
+        els.exportProgressWrap.classList.remove('hidden');
+        setProgress('Preparando...', 5);
+
+        try {
+          if (state.mode === 'audio') {
+            await exportAudio();
+          } else {
+            await exportVideo();
+          }
+        } catch (err) {
+          console.error('Error al exportar:', err);
+          showToast(err.message || 'Ocurrió un error al procesar el archivo.', 'error');
+        } finally {
+          state.isProcessing = false;
+          els.btnExport.disabled = false;
+          setTimeout(() => els.exportProgressWrap.classList.add('hidden'), 600);
+        }
+      });
+
+      // Modal Pro
+      const closeProModal = () => els.proModal.classList.add('hidden');
+      els.btnOpenPro.addEventListener('click', () => els.proModal.classList.remove('hidden'));
+      els.btnClosePro.addEventListener('click', closeProModal);
+      els.btnProOk.addEventListener('click', closeProModal);
+      els.proModal.addEventListener('click', (e) => {
+        if (e.target === els.proModal) closeProModal();
+      });
+    })();
+  </script>
+</body>
+</html>
