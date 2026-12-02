@@ -110,10 +110,11 @@
         </div>
       </div>
 
-      <!-- Botón discreto de modelo Pro -->
-      <button id="btn-open-pro" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-indigo-200 bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-400/25 transition active:scale-[0.98]">
-        <span>✨ Ver modelo Pro</span>
-      </button>
+      <!-- Insignia informativa v1.0 -->
+      <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-medium text-slate-300 bg-slate-800/80 border border-slate-700/80 select-none">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+        <span>v1.0 · Procesamiento local</span>
+      </span>
     </div>
   </header>
 
@@ -195,7 +196,11 @@
           </div>
           <div class="min-w-0">
             <p id="file-name-label" class="text-sm font-bold text-white truncate">video.mp4</p>
-            <p class="text-xs text-slate-400">Duración total: <span id="file-duration-label" class="font-semibold text-slate-200 tabular-nums">00:00.0</span></p>
+            <p class="text-xs text-slate-400">
+              Duración: <span id="file-duration-label" class="font-semibold text-slate-200 tabular-nums">00:00.0</span>
+              <span class="mx-1.5 text-slate-600">·</span>
+              Tamaño: <span id="file-size-label" class="font-semibold text-slate-200 tabular-nums">0 KB</span>
+            </p>
           </div>
         </div>
 
@@ -250,6 +255,9 @@
                 </div>
               </div>
               <input id="range-start" type="range" min="0" max="10" step="0.1" value="0" class="studio-range range-start w-full" />
+              <button id="btn-start-current" type="button" class="w-full py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-[11px] font-semibold text-emerald-300 border border-slate-700/80 transition">
+                Usar tiempo actual
+              </button>
             </div>
 
             <!-- Control FIN -->
@@ -263,7 +271,16 @@
                 </div>
               </div>
               <input id="range-end" type="range" min="0" max="10" step="0.1" value="10" class="studio-range range-end w-full" />
+              <button id="btn-end-current" type="button" class="w-full py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-[11px] font-semibold text-indigo-300 border border-slate-700/80 transition">
+                Usar tiempo actual
+              </button>
             </div>
+          </div>
+
+          <!-- Aviso sutil para clips mayores a 60 segundos -->
+          <div id="long-clip-tip" class="hidden rounded-xl bg-amber-500/10 border border-amber-500/25 px-3.5 py-2.5 text-xs text-amber-200 flex items-center gap-2">
+            <span class="shrink-0">💡</span>
+            <span>Optimizado para clips cortos (hasta 1 min) para mantener tiempos rápidos en el navegador.</span>
           </div>
 
           <!-- Botón reproducir solo el recorte -->
@@ -272,7 +289,7 @@
               <svg class="w-4 h-4 text-emerald-400" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M8 5v14l11-7z" />
               </svg>
-              <span>Reproducir solo mi recorte</span>
+              <span>Previsualizar tramo</span>
             </button>
           </div>
         </div>
@@ -375,57 +392,9 @@
   <!-- ==================== PIE DE PÁGINA DE CONFIANZA ==================== -->
   <footer class="border-t border-slate-800/80 py-5 px-4 text-center">
     <p class="text-xs sm:text-sm text-slate-400">
-      🔒 Tus videos nunca salen de tu dispositivo · Sin anuncios · Sin registros
+      🔒 Tus videos nunca salen de tu dispositivo · Optimizado para clips cortos · Sin anuncios ni registros
     </p>
   </footer>
-
-  <!-- ==================== MODAL: MODELO PRO SIN ANUNCIOS ==================== -->
-  <div id="pro-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
-    <div class="w-full max-w-md rounded-3xl bg-[#1e293b] border border-slate-700 p-6 sm:p-7 shadow-2xl space-y-5 relative">
-      <button id="btn-close-pro" type="button" aria-label="Cerrar" class="absolute top-4 right-4 w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition">
-        ✕
-      </button>
-
-      <div class="space-y-2">
-        <span class="inline-block text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/25">
-          Ejemplo de monetización limpia
-        </span>
-        <h3 class="text-2xl font-extrabold text-white">CortaSimple Pro</h3>
-        <p class="text-sm text-slate-300">
-          En lugar de llenar la pantalla de anuncios molestos, cobras un pago único accesible a quienes ahorran tiempo todos los días.
-        </p>
-      </div>
-
-      <div class="rounded-2xl bg-slate-900/70 border border-slate-700/80 p-4 flex items-baseline justify-between">
-        <div>
-          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Pago único de por vida</p>
-          <p class="text-3xl font-extrabold text-white mt-0.5">$9 <span class="text-sm font-medium text-slate-400">USD</span></p>
-        </div>
-        <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">
-          Sin suscripción
-        </span>
-      </div>
-
-      <ul class="space-y-2.5 text-sm text-slate-200">
-        <li class="flex items-start gap-2.5">
-          <span class="text-emerald-400 font-bold">✓</span>
-          <span>Procesar varios videos a la vez en lote</span>
-        </li>
-        <li class="flex items-start gap-2.5">
-          <span class="text-emerald-400 font-bold">✓</span>
-          <span>Exportar en MP4 y MP3 en alta definición</span>
-        </li>
-        <li class="flex items-start gap-2.5">
-          <span class="text-emerald-400 font-bold">✓</span>
-          <span>Eliminar silencios largos automáticamente</span>
-        </li>
-      </ul>
-
-      <button id="btn-pro-ok" type="button" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold transition">
-        Entendido, seguir probando gratis
-      </button>
-    </div>
-  </div>
 
   <!-- ==================== NOTIFICACIÓN TOAST ==================== -->
   <div id="toast-box" class="fixed bottom-5 right-5 z-50 pointer-events-none flex flex-col gap-2 max-w-sm"></div>
@@ -470,8 +439,10 @@
 
         fileNameLabel: document.getElementById('file-name-label'),
         fileDurationLabel: document.getElementById('file-duration-label'),
+        fileSizeLabel: document.getElementById('file-size-label'),
         btnChangeVideo: document.getElementById('btn-change-video'),
         clipLengthLabel: document.getElementById('clip-length-label'),
+        longClipTip: document.getElementById('long-clip-tip'),
         videoPlayer: document.getElementById('video-player'),
         waveformCanvas: document.getElementById('waveform-canvas'),
         timelineSelection: document.getElementById('timeline-selection'),
@@ -483,8 +454,10 @@
         readoutEnd: document.getElementById('readout-end'),
         btnStartMinus: document.getElementById('btn-start-minus'),
         btnStartPlus: document.getElementById('btn-start-plus'),
+        btnStartCurrent: document.getElementById('btn-start-current'),
         btnEndMinus: document.getElementById('btn-end-minus'),
         btnEndPlus: document.getElementById('btn-end-plus'),
+        btnEndCurrent: document.getElementById('btn-end-current'),
         btnPlayClip: document.getElementById('btn-play-clip'),
 
         cardModeAudio: document.getElementById('card-mode-audio'),
@@ -503,10 +476,6 @@
         btnDownloadResult: document.getElementById('btn-download-result'),
         resultPreviewContainer: document.getElementById('result-preview-container'),
 
-        btnOpenPro: document.getElementById('btn-open-pro'),
-        proModal: document.getElementById('pro-modal'),
-        btnClosePro: document.getElementById('btn-close-pro'),
-        btnProOk: document.getElementById('btn-pro-ok'),
         toastBox: document.getElementById('toast-box'),
       };
 
@@ -737,6 +706,7 @@
         els.videoPlayer.load();
 
         els.fileNameLabel.textContent = file.name;
+        els.fileSizeLabel.textContent = formatSize(file.size);
         els.uploadView.classList.add('hidden');
         els.editorView.classList.remove('hidden');
 
@@ -794,14 +764,21 @@
        * ------------------------------------------------------------------ */
       function syncTimelineUI() {
         const dur = state.duration || 1;
+        const clipLen = Math.max(0, state.endTime - state.startTime);
         els.rangeStart.value = state.startTime.toFixed(1);
         els.rangeEnd.value = state.endTime.toFixed(1);
         els.readoutStart.textContent = formatTime(state.startTime);
         els.readoutEnd.textContent = formatTime(state.endTime);
-        els.clipLengthLabel.textContent = formatTime(Math.max(0, state.endTime - state.startTime));
+        els.clipLengthLabel.textContent = formatTime(clipLen);
+
+        if (clipLen > 60) {
+          els.longClipTip.classList.remove('hidden');
+        } else {
+          els.longClipTip.classList.add('hidden');
+        }
 
         const leftPct = (state.startTime / dur) * 100;
-        const widthPct = ((state.endTime - state.startTime) / dur) * 100;
+        const widthPct = (clipLen / dur) * 100;
         els.timelineSelection.style.left = `${leftPct}%`;
         els.timelineSelection.style.width = `${Math.max(0.5, widthPct)}%`;
       }
@@ -1206,7 +1183,11 @@
       els.rangeEnd.addEventListener('input', (e) => updateEnd(parseFloat(e.target.value)));
       els.btnStartMinus.addEventListener('click', () => updateStart(state.startTime - 0.5));
       els.btnStartPlus.addEventListener('click', () => updateStart(state.startTime + 0.5));
+      els.btnStartCurrent.addEventListener('click', () => updateStart(els.videoPlayer.currentTime));
       els.btnEndMinus.addEventListener('click', () => updateEnd(state.endTime - 0.5));
+      els.btnEndPlus.addEventListener('click', () => updateEnd(state.endTime + 0.5));
+      els.btnEndCurrent.addEventListener('click', () => updateEnd(els.videoPlayer.currentTime));
+
       els.btnEndPlus.addEventListener('click', () => updateEnd(state.endTime + 0.5));
 
       // Reproducir solo el recorte
@@ -1246,15 +1227,6 @@
           els.btnExport.disabled = false;
           setTimeout(() => els.exportProgressWrap.classList.add('hidden'), 600);
         }
-      });
-
-      // Modal Pro
-      const closeProModal = () => els.proModal.classList.add('hidden');
-      els.btnOpenPro.addEventListener('click', () => els.proModal.classList.remove('hidden'));
-      els.btnClosePro.addEventListener('click', closeProModal);
-      els.btnProOk.addEventListener('click', closeProModal);
-      els.proModal.addEventListener('click', (e) => {
-        if (e.target === els.proModal) closeProModal();
       });
     })();
   </script>
